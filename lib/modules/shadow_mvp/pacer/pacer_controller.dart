@@ -12,13 +12,17 @@ class PacerController extends ChangeNotifier {
     int initialWpm = PacerCalculator.defaultWpm,
     PacerMode initialMode = PacerMode.sentenceFocus,
     this.enableAudioRecording = false,
+    bool initialShowTranslation = true,
+    this.onTranslationToggled,
   }) : _wpm = initialWpm.clamp(PacerCalculator.minWpm, PacerCalculator.maxWpm),
-       _mode = initialMode {
+       _mode = initialMode,
+       _showTranslation = initialShowTranslation {
     _recalculateTimings();
   }
 
   final ShadowPassage passage;
   final bool enableAudioRecording;
+  final ValueChanged<bool>? onTranslationToggled;
   bool _isDisposed = false;
 
   int _wpm;
@@ -30,7 +34,8 @@ class PacerController extends ChangeNotifier {
   int _sentenceElapsedMs = 0;
   int _totalElapsedMs = 0;
   int _countdownSeconds = 3;
-  bool _showTranslation = true;
+  bool _showTranslation;
+  double _audioSpeed = 1.0;
   String? _recordedAudioPath;
   String? _errorMessage;
 
@@ -39,7 +44,22 @@ class PacerController extends ChangeNotifier {
   late PacerPassageTiming _timingPlan;
 
   ValueChanged<int>? onAudioSeek;
+  ValueChanged<double>? onAudioSpeedChanged;
   bool get followingAudio => onAudioSeek != null;
+  double get audioSpeed => _audioSpeed;
+
+  void setAudioSpeed(double speed) {
+    final clamped = speed.clamp(0.5, 2.0);
+    if ((_audioSpeed - clamped).abs() < 0.001) return;
+    _audioSpeed = clamped;
+    onAudioSpeedChanged?.call(clamped);
+    _safeNotifyListeners();
+  }
+
+  void setRecordedAudioPath(String? path) {
+    _recordedAudioPath = path;
+    _safeNotifyListeners();
+  }
 
   void syncReference(int positionMs, {required bool playing}) {
     _tickerTimer?.cancel();
@@ -121,6 +141,7 @@ class PacerController extends ChangeNotifier {
 
   void toggleTranslation() {
     _showTranslation = !_showTranslation;
+    onTranslationToggled?.call(_showTranslation);
     _safeNotifyListeners();
   }
 

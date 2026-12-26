@@ -469,6 +469,55 @@ class SettingsRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [ShadowOnboardingPage]
+class ShadowOnboardingRoute extends PageRouteInfo<ShadowOnboardingRouteArgs> {
+  ShadowOnboardingRoute({
+    Key? key,
+    bool isReplay = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ShadowOnboardingRoute.name,
+         args: ShadowOnboardingRouteArgs(key: key, isReplay: isReplay),
+         initialChildren: children,
+       );
+
+  static const String name = 'ShadowOnboardingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ShadowOnboardingRouteArgs>(
+        orElse: () => const ShadowOnboardingRouteArgs(),
+      );
+      return ShadowOnboardingPage(key: args.key, isReplay: args.isReplay);
+    },
+  );
+}
+
+class ShadowOnboardingRouteArgs {
+  const ShadowOnboardingRouteArgs({this.key, this.isReplay = false});
+
+  final Key? key;
+
+  final bool isReplay;
+
+  @override
+  String toString() {
+    return 'ShadowOnboardingRouteArgs{key: $key, isReplay: $isReplay}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ShadowOnboardingRouteArgs) return false;
+    return key == other.key && isReplay == other.isReplay;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ isReplay.hashCode;
+}
+
+/// generated route for
 /// [ShadowingPage]
 class ShadowingRoute extends PageRouteInfo<ShadowingRouteArgs> {
   ShadowingRoute({

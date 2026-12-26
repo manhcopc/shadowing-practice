@@ -31,6 +31,14 @@ class _Keys {
   static const echoPracticeDates = 'echo_practice_dates';
   static const shadowMvpFavoritePassageIds =
       'shadow_mvp_favorite_passage_ids';
+  static const shadowMvpCompletedCounts = 'shadow_mvp_completed_counts';
+  static const shadowMvpLastPassageId = 'shadow_mvp_last_passage_id';
+  static const shadowMvpTotalPracticeSeconds =
+      'shadow_mvp_total_practice_seconds';
+  static const shadowMvpShowTranslation = 'shadow_mvp_show_translation';
+  static const shadowMvpOnboardingCompleted =
+      'shadow_mvp_onboarding_completed';
+  static const shadowMvpCoachmarkSeen = 'shadow_mvp_coachmark_seen';
 }
 
 class Storage {
@@ -288,4 +296,48 @@ class Storage {
 
   static Future<void> setShadowMvpFavoritePassageIds(List<String> val) =>
       _set(_Keys.shadowMvpFavoritePassageIds, jsonEncode(val));
+
+  static Map<String, int> get shadowMvpCompletedCounts {
+    final jsonString = _get<String>(_Keys.shadowMvpCompletedCounts);
+    if (jsonString == null) return {};
+    try {
+      final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
+      return decoded.map((key, value) => MapEntry(key, (value as num).toInt()));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<void> setShadowMvpCompletedCounts(Map<String, int> val) =>
+      _set(_Keys.shadowMvpCompletedCounts, jsonEncode(val));
+
+  static String? get shadowMvpLastPassageId =>
+      _get<String>(_Keys.shadowMvpLastPassageId);
+
+  static Future<void> setShadowMvpLastPassageId(String? val) =>
+      _set(_Keys.shadowMvpLastPassageId, val);
+
+  static int get shadowMvpTotalPracticeSeconds =>
+      _get<int>(_Keys.shadowMvpTotalPracticeSeconds) ?? 0;
+
+  static Future<void> setShadowMvpTotalPracticeSeconds(int val) =>
+      _set(_Keys.shadowMvpTotalPracticeSeconds, val);
+
+  static bool get shadowMvpShowTranslation =>
+      _get<bool>(_Keys.shadowMvpShowTranslation) ?? true;
+
+  static Future<void> setShadowMvpShowTranslation(bool val) =>
+      _set(_Keys.shadowMvpShowTranslation, val);
+
+  static bool get shadowMvpOnboardingCompleted =>
+      _get<bool>(_Keys.shadowMvpOnboardingCompleted) ?? false;
+
+  static Future<void> setShadowMvpOnboardingCompleted(bool val) =>
+      _set(_Keys.shadowMvpOnboardingCompleted, val);
+
+  static bool get shadowMvpCoachmarkSeen =>
+      _get<bool>(_Keys.shadowMvpCoachmarkSeen) ?? false;
+
+  static Future<void> setShadowMvpCoachmarkSeen(bool val) =>
+      _set(_Keys.shadowMvpCoachmarkSeen, val);
 }

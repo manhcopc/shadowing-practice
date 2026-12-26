@@ -10,6 +10,21 @@ class WpmSelectorBar extends StatelessWidget {
   final PacerController controller;
 
   static const int _wpmStep = 10;
+  static const List<double> _audioSpeedSteps = [0.75, 0.9, 1.0, 1.15];
+
+  void _cycleAudioSpeed() {
+    final current = controller.audioSpeed;
+    final idx = _audioSpeedSteps.indexWhere((s) => (s - current).abs() < 0.02);
+    final next = _audioSpeedSteps[(idx + 1) % _audioSpeedSteps.length];
+    controller.setAudioSpeed(next);
+  }
+
+  String _formatSpeed(double speed) {
+    final formatted = speed == speed.roundToDouble()
+        ? speed.toStringAsFixed(1)
+        : speed.toString().replaceAll(RegExp(r'0+$'), '');
+    return '${formatted}x';
+  }
 
   void _stepWpm(int delta) {
     final next = (controller.wpm + delta).clamp(
@@ -65,14 +80,42 @@ class WpmSelectorBar extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            // Compact WPM +/- stepper or audio indicator
+            // Compact WPM +/- stepper or interactive audio speed pill
             if (controller.followingAudio)
-              Text(
-                'THEO AUDIO',
-                style: ShadowType.metadata.copyWith(
-                  fontSize: 10,
-                  color: ShadowColors.muted,
-                  letterSpacing: 1.0,
+              Tooltip(
+                message: 'Tốc độ audio',
+                child: InkWell(
+                  borderRadius: const BorderRadius.all(ShadowRadius.sm),
+                  onTap: _cycleAudioSpeed,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ShadowColors.faint,
+                      border: Border.all(color: ShadowColors.divider),
+                      borderRadius: const BorderRadius.all(ShadowRadius.sm),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.speed_rounded,
+                          size: 14,
+                          color: ShadowColors.ink,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _formatSpeed(controller.audioSpeed),
+                          style: ShadowType.title.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               )
             else

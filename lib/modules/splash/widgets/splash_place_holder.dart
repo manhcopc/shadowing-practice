@@ -1,35 +1,33 @@
-// ignore_for_file: library_private_types_in_public_api
-
 import 'package:flutter/material.dart';
-import '/common/extensions/context_x.dart';
 
+import '../../../common/constants/constants.dart';
 import '../../../common/generated/assets.gen.dart';
+import '../../shadow_mvp/design/shadow_design_tokens.dart';
 
 class SplashPlaceHolder extends StatefulWidget {
   const SplashPlaceHolder({super.key});
 
   @override
-  _SplashPlaceHolderState createState() => _SplashPlaceHolderState();
+  State<SplashPlaceHolder> createState() => _SplashPlaceHolderState();
 }
 
 class _SplashPlaceHolderState extends State<SplashPlaceHolder>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
+  late final AnimationController _controller;
+  late final Animation<double> _fadeAnimation;
 
   @override
   void initState() {
     super.initState();
-
     _controller = AnimationController(
-      duration: const Duration(seconds: 2),
+      duration: const Duration(milliseconds: 650),
       vsync: this,
-    )..repeat(reverse: true); // Lặp lại liên tục và đảo ngược
+    )..forward();
 
-    _scaleAnimation = Tween<double>(
-      begin: 0.9,
-      end: 1.1,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOut,
+    );
   }
 
   @override
@@ -41,11 +39,33 @@ class _SplashPlaceHolderState extends State<SplashPlaceHolder>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.colorScheme.surface,
+      backgroundColor: ShadowColors.ivory,
       body: Center(
-        child: ScaleTransition(
-          scale: _scaleAnimation,
-          child: Assets.images.logoApp.image(height: 300, width: 300),
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(24)),
+                child: Assets.images.logoApp.image(
+                  height: 96,
+                  width: 96,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: ShadowSpacing.lg),
+              const Text(
+                AppConstants.nameApp,
+                style: ShadowType.displayMedium,
+              ),
+              const SizedBox(height: ShadowSpacing.xs),
+              const Text(
+                'LUYỆN NÓI TIẾNG ANH THEO NHỊP',
+                style: ShadowType.metadata,
+              ),
+            ],
+          ),
         ),
       ),
     );

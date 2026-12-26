@@ -9,10 +9,12 @@ class ReferenceAudioControls extends StatefulWidget {
     super.key,
     required this.controller,
     required this.wpmControls,
+    this.onFinish,
   });
 
   final PacerController controller;
   final Widget wpmControls;
+  final VoidCallback? onFinish;
 
   @override
   State<ReferenceAudioControls> createState() => _ReferenceAudioControlsState();
@@ -26,6 +28,8 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
   int _index = 0;
   int _version = 0;
   bool _loading = false;
+  bool _loop = false;
+  bool _passageCompletedFired = false;
   String? _error;
   PacerController get pacer => widget.controller;
   late final StreamSubscription<Duration> _positions;
@@ -35,11 +39,17 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
   void initState() {
     super.initState();
     _positions = _player.positionStream.listen(_sync);
-    _states = _player.playerStateStream.listen((_) {
-      if (mounted && _track != null && !_loading) {
-        _sync(_player.position);
-        setState(() {});
+    _states = _player.playerStateStream.listen((state) {
+      if (!mounted || _track == null || _loading) return;
+      _sync(_player.position);
+      if (_track == _Track.passage &&
+          !_loop &&
+          state.processingState == ProcessingState.completed &&
+          !_passageCompletedFired) {
+        _passageCompletedFired = true;
+        widget.onFinish?.call();
       }
+      setState(() {});
     });
   }
 
@@ -58,6 +68,20 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
     );
   }
 
+  Future<void> _applySpeed(double speed) async {
+    try {
+      await _player.setSpeed(speed);
+    } catch (_) {}
+  }
+
+  Future<void> _toggleLoop() async {
+    final next = !_loop;
+    setState(() => _loop = next);
+    try {
+      await _player.setLoopMode(next ? LoopMode.one : LoopMode.off);
+    } catch (_) {}
+  }
+
   Future<void> _load(_Track track, int index, {bool play = true}) async {
     final sentence = pacer.passage.sentences[index];
     final url = track == _Track.passage
@@ -69,6 +93,7 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
       _track = track;
       _index = index;
       _loading = true;
+      _passageCompletedFired = false;
       _error = null;
     });
     pacer.onAudioSeek = (target) => _load(
@@ -79,6 +104,7 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
           _player.playing &&
           _player.processingState != ProcessingState.completed,
     );
+    pacer.onAudioSpeedChanged = _applySpeed;
     pacer.syncReference(sentence.startMs, playing: false);
     try {
       await _player.pause();
@@ -89,6 +115,8 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
           milliseconds: track == _Track.passage ? sentence.startMs : 0,
         ),
       );
+      await _player.setSpeed(pacer.audioSpeed);
+      await _player.setLoopMode(_loop ? LoopMode.one : LoopMode.off);
       if (!mounted || version != _version) return;
       setState(() => _loading = false);
       if (play) await _player.play();
@@ -109,6 +137,7 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
       _loading = false;
     });
     pacer.onAudioSeek = null;
+    pacer.onAudioSpeedChanged = null;
     await pacer.reset();
     await _player.stop();
   }
@@ -117,6 +146,7 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
   void dispose() {
     ++_version;
     pacer.onAudioSeek = null;
+    pacer.onAudioSpeedChanged = null;
     _positions.cancel();
     _states.cancel();
     _player.dispose();
@@ -189,6 +219,16 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               IconButton(
+                tooltip: _loop ? 'Tắt lặp lại' : 'Lặp lại',
+                iconSize: 20,
+                color: _loop ? ShadowColors.ink : ShadowColors.muted,
+                visualDensity: VisualDensity.compact,
+                onPressed: _toggleLoop,
+                icon: Icon(
+                  _loop ? Icons.repeat_one_rounded : Icons.repeat_rounded,
+                ),
+              ),
+              IconButton(
                 tooltip: 'Câu trước',
                 iconSize: 24,
                 color: ShadowColors.ink,
@@ -253,6 +293,19 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
                     ? () => _load(_track!, pacer.currentIndex + 1)
                     : null,
                 icon: const Icon(Icons.skip_next_rounded),
+              ),
+              IconButton(
+                tooltip: 'Hoàn thành bài đọc',
+                iconSize: 20,
+                color: ShadowColors.ink,
+                visualDensity: VisualDensity.compact,
+                onPressed: widget.onFinish == null
+                    ? null
+                    : () async {
+                        await _player.pause();
+                        widget.onFinish!();
+                      },
+                icon: const Icon(Icons.check_circle_outline_rounded),
               ),
             ],
           ),

@@ -14,6 +14,7 @@ void main() {
     tester,
   ) async {
     await Storage.setup();
+    await Storage.setShadowMvpCoachmarkSeen(true);
     final catalog = LessonCatalog.configured();
     getIt.registerSingleton(catalog);
     addTearDown(() => getIt.unregister<LessonCatalog>());
@@ -21,7 +22,7 @@ void main() {
     expect(repo.getPassages().any((p) => p.id == 'pas_coffee_01'), isTrue);
     await tester.pumpWidget(const MaterialApp(home: LibraryPage()));
     await tester.pumpAndSettle();
-    expect(find.text('Shadowing Library'), findsOneWidget);
+    expect(find.text('Thư viện'), findsOneWidget);
     final p = await catalog.detail('pas_coffee_01');
     expect(p.sentences.length, 5);
     expect(p.durationMs, 34750);

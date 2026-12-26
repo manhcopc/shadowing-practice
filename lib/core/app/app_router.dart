@@ -17,6 +17,7 @@ import '../../modules/results/result_page.dart';
 import '../../modules/settings/screen/settings_screen.dart';
 import '../../modules/shadowing/shadowing_page.dart';
 import '../../modules/shadow_mvp/presentation/pacer_practice_page.dart';
+import '../../modules/shadow_mvp/presentation/shadow_onboarding_page.dart';
 
 import '../../modules/splash/presentation/splash_screen.dart';
 import '../../modules/main/screen/main_screen.dart';
@@ -50,6 +51,10 @@ class AppRouter extends RootStackRouter {
       ],
     ),
 
+    AutoRoute(
+      page: ShadowOnboardingRoute.page,
+      path: Routers.shadowOnboarding,
+    ),
     AutoRoute(page: LevelRoute.page, path: Routers.levelPage),
     AutoRoute(
       page: OnboardingLanguageRoute.page,

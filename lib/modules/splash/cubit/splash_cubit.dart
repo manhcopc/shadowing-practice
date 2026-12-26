@@ -217,6 +217,9 @@ class SplashCubit extends Cubit<SplashState> {
   }
 
   PageRouteInfo _initialEchoRoute() {
+    if (!Storage.shadowMvpOnboardingCompleted) {
+      return ShadowOnboardingRoute();
+    }
     return const MainRoute();
   }
 }

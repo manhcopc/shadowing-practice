@@ -6,6 +6,8 @@ import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
 import 'package:rvc_mobile_application/modules/shadow_mvp/data/shadow_passage_repository.dart';
 import 'package:rvc_mobile_application/modules/shadow_mvp/pacer/pacer_controller.dart';
 import 'package:rvc_mobile_application/modules/shadow_mvp/pacer/pacer_models.dart';
+import 'package:rvc_mobile_application/modules/shadow_mvp/pacer/widgets/pacer_review_sheet.dart';
+import 'package:rvc_mobile_application/modules/shadow_mvp/pacer/widgets/wpm_selector_bar.dart';
 import 'package:rvc_mobile_application/modules/shadow_mvp/presentation/pacer_practice_page.dart';
 
 void main() {
@@ -14,6 +16,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await Storage.setup();
+    await Storage.setShadowMvpCoachmarkSeen(true);
     await setupLessonFixture();
   });
 
@@ -236,6 +239,60 @@ void main() {
         }
         // Active sentence has distinct color from upcoming sentences
         expect(styles[0].style.color, isNot(equals(styles[1].style.color)));
+      },
+    );
+
+    testWidgets(
+      'wpm bar exposes interactive audio speed toggle when following audio',
+      (tester) async {
+        final passage = const ShadowPassageRepository().getFeaturedPassage();
+        final controller = PacerController(passage: passage);
+        addTearDown(controller.dispose);
+        double? lastReportedSpeed;
+        controller.onAudioSeek = (_) {};
+        controller.onAudioSpeedChanged = (s) => lastReportedSpeed = s;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: WpmSelectorBar(controller: controller)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('1.0x'), findsOneWidget);
+        await tester.tap(find.byTooltip('Tốc độ audio'));
+        await tester.pumpAndSettle();
+
+        expect(controller.audioSpeed, closeTo(1.15, 0.001));
+        expect(lastReportedSpeed, closeTo(1.15, 0.001));
+        expect(find.text('1.15x'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'review sheet displays self-review recording player when audio path exists',
+      (tester) async {
+        final passage = const ShadowPassageRepository().getFeaturedPassage();
+        final controller = PacerController(passage: passage);
+        addTearDown(controller.dispose);
+        controller.setRecordedAudioPath('/tmp/sample_recording.m4a');
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: PacerReviewSheet(
+                controller: controller,
+                onRetry: () {},
+                referenceAudioUrl: 'https://example.com/audio.wav',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('BẢN GHI GIỌNG ĐỌC CỦA BẠN'), findsOneWidget);
+        expect(find.text('NGHE LẠI GIỌNG BẠN'), findsOneWidget);
+        expect(find.text('GIỌNG MẪU'), findsOneWidget);
       },
     );
   });

@@ -8,6 +8,8 @@ class Routers {
   ///[welcomeScreen] screen route.
   static const welcomeScreen = '/welcome';
 
+  static const shadowOnboarding = '/shadow-onboarding';
+
   static const onboardingLanguage = '/onboarding/language';
 
   static const onboardingLevel = '/onboarding/level';

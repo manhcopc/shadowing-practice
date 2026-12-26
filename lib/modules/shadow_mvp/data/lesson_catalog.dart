@@ -41,9 +41,41 @@ class LessonCatalog extends ChangeNotifier {
   final bool isConfigured;
   Future<ShadowPassageRepository>? _catalog;
   Map<String, ShadowPassageTopic> _topics = {};
+  ShadowCefrLevel? _libraryLevelFilter;
+  bool _libraryFavoritesOnly = false;
+
+  ShadowCefrLevel? get libraryLevelFilter => _libraryLevelFilter;
+  bool get libraryFavoritesOnly => _libraryFavoritesOnly;
+
+  void setLibraryFilters({
+    ShadowCefrLevel? level,
+    bool clearLevel = false,
+    bool? favoritesOnly,
+  }) {
+    final nextLevel = clearLevel ? null : (level ?? _libraryLevelFilter);
+    final nextFav = favoritesOnly ?? _libraryFavoritesOnly;
+    if (nextLevel == _libraryLevelFilter && nextFav == _libraryFavoritesOnly) {
+      return;
+    }
+    _libraryLevelFilter = nextLevel;
+    _libraryFavoritesOnly = nextFav;
+    notifyListeners();
+  }
+
   Future<ShadowPassageRepository> load() => _catalog ??= _load();
+
+  Future<ShadowPassageRepository> refresh() {
+    _catalog = _load();
+    notifyListeners();
+    return _catalog!;
+  }
+
   void retry() {
     _catalog = null;
+    notifyListeners();
+  }
+
+  void notifyProgressChanged() {
     notifyListeners();
   }
 
