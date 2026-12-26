@@ -1,6 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import '../data/shadow_passage_repository.dart';
+import 'package:dio/dio.dart';
+import '../../../core/locators/di/getit_utils.dart';
+import '../data/lesson_catalog.dart';
+import 'catalog_view.dart';
+import 'reference_audio_controls.dart';
 import '../design/shadow_design_tokens.dart';
 import '../design/shadow_editorial_widgets.dart';
 import '../models/shadow_mvp_models.dart';
@@ -28,6 +32,54 @@ class PacerPracticePage extends StatefulWidget {
 }
 
 class _PacerPracticePageState extends State<PacerPracticePage> {
+  late Future<ShadowPassage> _detail = _load();
+  Future<ShadowPassage> _load() =>
+      getIt<LessonCatalog>().detail(widget.passageId);
+  @override
+  void didUpdateWidget(covariant PacerPracticePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.passageId != widget.passageId) _detail = _load();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<ShadowPassage>(
+    future: _detail,
+    builder: (_, state) {
+      if (state.connectionState != ConnectionState.done) {
+        return const LessonStatus();
+      }
+      if (state.hasError) {
+        final error = state.error;
+        final missing =
+            error is DioException && error.response?.statusCode == 404;
+        return LessonStatus(
+          message: missing
+              ? 'This lesson is no longer available.'
+              : 'Could not load this lesson.',
+          retry: () {
+            getIt<LessonCatalog>().retry();
+            setState(() => _detail = _load());
+          },
+        );
+      }
+      return _Practice(
+        key: ValueKey(widget.passageId),
+        passage: state.requireData,
+        record: widget.enableAudioRecording,
+      );
+    },
+  );
+}
+
+class _Practice extends StatefulWidget {
+  const _Practice({super.key, required this.passage, required this.record});
+  final ShadowPassage passage;
+  final bool record;
+  @override
+  State<_Practice> createState() => _PracticeState();
+}
+
+class _PracticeState extends State<_Practice> {
   late final PacerController _controller;
   late final ShadowPassage _passage;
   PacerStatus _previousStatus = PacerStatus.idle;
@@ -36,18 +88,12 @@ class _PacerPracticePageState extends State<PacerPracticePage> {
   @override
   void initState() {
     super.initState();
-    final repository = const ShadowPassageRepository();
-    final all = repository.getPassages();
-    _passage = all.firstWhere(
-      (p) => p.id == widget.passageId,
-      orElse: () => repository.getFeaturedPassage(),
-    );
-
+    _passage = widget.passage;
     _controller = PacerController(
       passage: _passage,
-      initialWpm: 110,
+      initialWpm: _passage.defaultWpm,
       initialMode: PacerMode.sentenceFocus,
-      enableAudioRecording: widget.enableAudioRecording,
+      enableAudioRecording: widget.record,
     );
 
     _previousStatus = _controller.status;
@@ -160,9 +206,16 @@ class _PacerPracticePageState extends State<PacerPracticePage> {
             const SizedBox(height: ShadowSpacing.md),
 
             // Bottom Controls Bar
-            PacerControlsBar(
-              controller: _controller,
-              onFinish: _controller.finish,
+            if (_passage.audioPath.startsWith('https://'))
+              ReferenceAudioControls(controller: _controller),
+            ListenableBuilder(
+              listenable: _controller,
+              builder: (_, _) => _controller.followingAudio
+                  ? const SizedBox.shrink()
+                  : PacerControlsBar(
+                      controller: _controller,
+                      onFinish: _controller.finish,
+                    ),
             ),
             const SizedBox(height: ShadowSpacing.md),
           ],

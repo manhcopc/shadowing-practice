@@ -1,3 +1,4 @@
+import '../shadow_mvp/presentation/catalog_view.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
@@ -8,53 +9,55 @@ class LevelPage extends StatelessWidget {
   const LevelPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final levels = const ShadowPassageRepository().getLevels();
+  Widget build(BuildContext context) => CatalogView(
+    builder: (repository) {
+      final levels = repository.getLevels();
 
-    return ShadowEditorialScaffold(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          ShadowEditorialHeader(
-            wordmark: 'Levels',
-            metadata: 'Pick a comfortable range',
-            trailing: IconButton(
-              tooltip: 'Close',
-              icon: const Icon(Icons.close_rounded, color: ShadowColors.ink),
-              onPressed: () => context.router.maybePop(),
+      return ShadowEditorialScaffold(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            ShadowEditorialHeader(
+              wordmark: 'Levels',
+              metadata: 'Pick a comfortable range',
+              trailing: IconButton(
+                tooltip: 'Close',
+                icon: const Icon(Icons.close_rounded, color: ShadowColors.ink),
+                onPressed: () => context.router.maybePop(),
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              ShadowSpacing.lg,
-              ShadowSpacing.lg,
-              ShadowSpacing.lg,
-              ShadowSpacing.xxl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Start where your voice stays relaxed.',
-                  style: ShadowType.displayMedium,
-                ),
-                const SizedBox(height: ShadowSpacing.md),
-                const Text(
-                  'Move up when you can repeat the full passage without chasing the audio.',
-                  style: ShadowType.body,
-                ),
-                const SizedBox(height: ShadowSpacing.xl),
-                for (final level in levels) ...[
-                  _LevelTile(level: level),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                ShadowSpacing.lg,
+                ShadowSpacing.lg,
+                ShadowSpacing.lg,
+                ShadowSpacing.xxl,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Start where your voice stays relaxed.',
+                    style: ShadowType.displayMedium,
+                  ),
                   const SizedBox(height: ShadowSpacing.md),
+                  const Text(
+                    'Move up when you can repeat the full passage without chasing the audio.',
+                    style: ShadowType.body,
+                  ),
+                  const SizedBox(height: ShadowSpacing.xl),
+                  for (final level in levels) ...[
+                    _LevelTile(level: level),
+                    const SizedBox(height: ShadowSpacing.md),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
+    },
+  );
 }
 
 class _LevelTile extends StatelessWidget {

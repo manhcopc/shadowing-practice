@@ -23,8 +23,6 @@ import 'package:rvc_mobile_application/core/language/lang_repository_interface.d
     as _i964;
 import 'package:rvc_mobile_application/core/services/api_service/api_service.dart'
     as _i393;
-import 'package:rvc_mobile_application/core/services/camera/camera_cubit.dart'
-    as _i750;
 import 'package:rvc_mobile_application/core/services/network/network_cubit.dart'
     as _i808;
 import 'package:rvc_mobile_application/core/services/switch_theme/switch_theme_cubit.dart'
@@ -63,7 +61,6 @@ extension GetItInjectableX on _i174.GetIt {
     final apiModule = _$ApiModule();
     gh.factory<_i700.Ticker>(() => const _i700.Ticker());
     gh.singleton<_i742.AppRouter>(() => _i742.AppRouter());
-    gh.singleton<_i750.CameraCubit>(() => _i750.CameraCubit());
     gh.singleton<_i808.NetworkCubit>(() => _i808.NetworkCubit());
     gh.singleton<_i1002.SwitchThemeCubit>(() => _i1002.SwitchThemeCubit());
     gh.singleton<_i207.Talker>(() => loggerModule.talker());

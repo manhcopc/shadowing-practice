@@ -270,10 +270,15 @@ class PacerPracticeRoute extends PageRouteInfo<PacerPracticeRouteArgs> {
   PacerPracticeRoute({
     Key? key,
     required String passageId,
+    bool enableAudioRecording = false,
     List<PageRouteInfo>? children,
   }) : super(
          PacerPracticeRoute.name,
-         args: PacerPracticeRouteArgs(key: key, passageId: passageId),
+         args: PacerPracticeRouteArgs(
+           key: key,
+           passageId: passageId,
+           enableAudioRecording: enableAudioRecording,
+         ),
          initialChildren: children,
        );
 
@@ -283,32 +288,45 @@ class PacerPracticeRoute extends PageRouteInfo<PacerPracticeRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<PacerPracticeRouteArgs>();
-      return PacerPracticePage(key: args.key, passageId: args.passageId);
+      return PacerPracticePage(
+        key: args.key,
+        passageId: args.passageId,
+        enableAudioRecording: args.enableAudioRecording,
+      );
     },
   );
 }
 
 class PacerPracticeRouteArgs {
-  const PacerPracticeRouteArgs({this.key, required this.passageId});
+  const PacerPracticeRouteArgs({
+    this.key,
+    required this.passageId,
+    this.enableAudioRecording = false,
+  });
 
   final Key? key;
 
   final String passageId;
 
+  final bool enableAudioRecording;
+
   @override
   String toString() {
-    return 'PacerPracticeRouteArgs{key: $key, passageId: $passageId}';
+    return 'PacerPracticeRouteArgs{key: $key, passageId: $passageId, enableAudioRecording: $enableAudioRecording}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! PacerPracticeRouteArgs) return false;
-    return key == other.key && passageId == other.passageId;
+    return key == other.key &&
+        passageId == other.passageId &&
+        enableAudioRecording == other.enableAudioRecording;
   }
 
   @override
-  int get hashCode => key.hashCode ^ passageId.hashCode;
+  int get hashCode =>
+      key.hashCode ^ passageId.hashCode ^ enableAudioRecording.hashCode;
 }
 
 /// generated route for

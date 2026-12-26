@@ -1,3 +1,4 @@
+import 'lesson_fixture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rx_shared_preferences/rx_shared_preferences.dart' hide Storage;
@@ -12,10 +13,12 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await Storage.setup();
+    await setupLessonFixture();
   });
 
   testWidgets('level page lists recommended CEFR levels', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LevelPage()));
+    await tester.pumpAndSettle();
 
     expect(find.text('Levels'), findsOneWidget);
     expect(find.text('A2'), findsOneWidget);
@@ -24,6 +27,7 @@ void main() {
 
   testWidgets('library page shows filters and featured drill', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LibraryPage()));
+    await tester.pumpAndSettle();
 
     expect(find.text('Shadowing Library'), findsOneWidget);
     expect(find.text("TODAY'S DRILL"), findsOneWidget);
@@ -33,6 +37,7 @@ void main() {
 
   testWidgets('practice page renders pacer room state', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: PracticePage()));
+    await tester.pumpAndSettle();
 
     expect(find.text('Practice'), findsWidgets);
     expect(find.text('SHADOW PACER ENGINE'), findsOneWidget);

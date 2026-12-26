@@ -1,3 +1,4 @@
+import 'lesson_fixture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rx_shared_preferences/rx_shared_preferences.dart' hide Storage;
@@ -13,6 +14,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await Storage.setup();
+    await setupLessonFixture();
   });
 
   group('PacerController Unit Tests', () {
@@ -113,6 +115,7 @@ void main() {
             ),
           ),
         );
+    await tester.pumpAndSettle();
 
         // Verify header and passage title
         expect(find.text(passage.title), findsOneWidget);
@@ -151,6 +154,7 @@ void main() {
             ),
           ),
         );
+    await tester.pumpAndSettle();
 
         // Tap on 'CUỘN CHỮ'
         await tester.tap(find.text('CUỘN CHỮ'));

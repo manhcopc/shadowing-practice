@@ -1,4 +1,4 @@
-package com.ptn.rvc
+package com.manhcopc.echo
 
 import io.flutter.embedding.android.FlutterActivity
 

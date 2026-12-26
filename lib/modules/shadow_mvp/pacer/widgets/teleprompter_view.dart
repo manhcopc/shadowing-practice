@@ -61,7 +61,7 @@ class _TeleprompterViewState extends State<TeleprompterView> {
       animation: widget.controller,
       builder: (context, _) {
         final sentences = widget.controller.passage.sentences;
-        final totalMs = widget.controller.timingPlan.totalDurationMs;
+        final totalMs = widget.controller.followingAudio ? widget.controller.passage.durationMs : widget.controller.timingPlan.totalDurationMs;
         final remainingTotalMs =
             (totalMs * (1.0 - widget.controller.overallProgress)).round();
 

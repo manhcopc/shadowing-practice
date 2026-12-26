@@ -1,3 +1,4 @@
+import 'modules/shadow_mvp/data/lesson_catalog.dart';
 // initializer.dart
 // ignore_for_file: avoid_print
 
@@ -62,6 +63,7 @@ class Initializer {
 
         // Dependency Injection (get_it / injectable)
         await GetItUtils.setup();
+        getIt.registerLazySingleton<LessonCatalog>(LessonCatalog.configured);
 
         // Thiết lập hooks bắt lỗi toàn cục (Flutter / Engine / Isolate)
         await _setupErrorHooks(talker);

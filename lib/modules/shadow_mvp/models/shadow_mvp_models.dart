@@ -11,16 +11,20 @@ enum ShadowCefrLevel {
   final String title;
 }
 
-enum ShadowPassageTopic {
-  motivation('Motivation'),
-  dailyLife('Daily Life'),
-  travel('Travel'),
-  work('Work'),
-  study('Study');
-
-  const ShadowPassageTopic(this.label);
-
+class ShadowPassageTopic {
+  const ShadowPassageTopic(this.id, this.label);
+  final String id;
   final String label;
+  static const motivation = ShadowPassageTopic('motivation', 'Motivation');
+  static const dailyLife = ShadowPassageTopic('daily_life', 'Daily Life');
+  static const travel = ShadowPassageTopic('travel', 'Travel');
+  static const work = ShadowPassageTopic('work', 'Work');
+  static const study = ShadowPassageTopic('study', 'Study');
+
+  @override
+  bool operator ==(Object other) => other is ShadowPassageTopic && id == other.id;
+  @override
+  int get hashCode => id.hashCode;
 }
 
 enum ShadowPassageStatus { unopened, inProgress, completed }
@@ -61,6 +65,7 @@ class ShadowPassage {
     required this.level,
     required this.topic,
     required this.durationMs,
+    this.defaultWpm = 110,
     required this.transcript,
     required this.translation,
     required this.audioPath,
@@ -78,6 +83,7 @@ class ShadowPassage {
   final ShadowCefrLevel level;
   final ShadowPassageTopic topic;
   final int durationMs;
+  final int defaultWpm;
   final String transcript;
   final String translation;
   final String audioPath;
@@ -97,6 +103,7 @@ class ShadowPassageSentence {
     required this.passageId,
     required this.text,
     required this.translation,
+    this.audioUrl,
     required this.startMs,
     required this.endMs,
     required this.phraseSegments,
@@ -110,6 +117,7 @@ class ShadowPassageSentence {
   final String passageId;
   final String text;
   final String translation;
+  final String? audioUrl;
   final int startMs;
   final int endMs;
   final List<ShadowPhraseSegment> phraseSegments;

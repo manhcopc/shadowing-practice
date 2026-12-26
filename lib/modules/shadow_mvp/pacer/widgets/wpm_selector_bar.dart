@@ -5,10 +5,7 @@ import '../pacer_controller.dart';
 import '../pacer_models.dart';
 
 class WpmSelectorBar extends StatelessWidget {
-  const WpmSelectorBar({
-    super.key,
-    required this.controller,
-  });
+  const WpmSelectorBar({super.key, required this.controller});
 
   final PacerController controller;
 
@@ -43,7 +40,8 @@ class WpmSelectorBar extends StatelessWidget {
                       _ModePill(
                         label: 'Từng câu',
                         selected: controller.mode == PacerMode.sentenceFocus,
-                        onTap: () => controller.setMode(PacerMode.sentenceFocus),
+                        onTap: () =>
+                            controller.setMode(PacerMode.sentenceFocus),
                       ),
                       const SizedBox(width: ShadowSpacing.sm),
                       _ModePill(
@@ -54,70 +52,81 @@ class WpmSelectorBar extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    'Ước tính: $estimatedTime',
-                    style: ShadowType.metadata.copyWith(color: ShadowColors.muted),
-                  ),
-                ],
-              ),
-              const SizedBox(height: ShadowSpacing.md),
-
-              // WPM Slider & Value
-              Row(
-                children: [
-                  Text(
-                    '${controller.wpm}',
-                    style: ShadowType.displayMedium.copyWith(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: ShadowSpacing.xs),
-                  Text('WPM', style: ShadowType.metadata.copyWith(fontSize: 10)),
-                  Expanded(
-                    child: SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        activeTrackColor: ShadowColors.ink,
-                        inactiveTrackColor: ShadowColors.divider,
-                        thumbColor: ShadowColors.ink,
-                        overlayColor: ShadowColors.ink.withValues(alpha: 0.1),
-                        trackHeight: 3,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-                      ),
-                      child: Slider(
-                        value: controller.wpm.toDouble(),
-                        min: 80,
-                        max: 200,
-                        divisions: 24,
-                        onChanged: (val) => controller.setWpm(val.round()),
-                      ),
+                    controller.followingAudio
+                        ? 'Theo audio'
+                        : 'Ước tính: $estimatedTime',
+                    style: ShadowType.metadata.copyWith(
+                      color: ShadowColors.muted,
                     ),
                   ),
                 ],
               ),
+              if (!controller.followingAudio) ...[
+                const SizedBox(height: ShadowSpacing.md),
 
-              // Presets quick buttons
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  _PresetChip(
-                    label: 'Chậm (90)',
-                    isSelected: controller.wpm == 90,
-                    onTap: () => controller.setWpm(90),
-                  ),
-                  const SizedBox(width: ShadowSpacing.xs),
-                  _PresetChip(
-                    label: 'Vừa (120)',
-                    isSelected: controller.wpm == 120,
-                    onTap: () => controller.setWpm(120),
-                  ),
-                  const SizedBox(width: ShadowSpacing.xs),
-                  _PresetChip(
-                    label: 'Nhanh (150)',
-                    isSelected: controller.wpm == 150,
-                    onTap: () => controller.setWpm(150),
-                  ),
-                ],
-              ),
+                // WPM Slider & Value
+                Row(
+                  children: [
+                    Text(
+                      '${controller.wpm}',
+                      style: ShadowType.displayMedium.copyWith(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: ShadowSpacing.xs),
+                    Text(
+                      'WPM',
+                      style: ShadowType.metadata.copyWith(fontSize: 10),
+                    ),
+                    Expanded(
+                      child: SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          activeTrackColor: ShadowColors.ink,
+                          inactiveTrackColor: ShadowColors.divider,
+                          thumbColor: ShadowColors.ink,
+                          overlayColor: ShadowColors.ink.withValues(alpha: 0.1),
+                          trackHeight: 3,
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 7,
+                          ),
+                        ),
+                        child: Slider(
+                          value: controller.wpm.toDouble(),
+                          min: PacerCalculator.minWpm.toDouble(),
+                          max: PacerCalculator.maxWpm.toDouble(),
+                          divisions: 36,
+                          onChanged: (val) => controller.setWpm(val.round()),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Presets quick buttons
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    _PresetChip(
+                      label: 'Chậm (90)',
+                      isSelected: controller.wpm == 90,
+                      onTap: () => controller.setWpm(90),
+                    ),
+                    const SizedBox(width: ShadowSpacing.xs),
+                    _PresetChip(
+                      label: 'Vừa (120)',
+                      isSelected: controller.wpm == 120,
+                      onTap: () => controller.setWpm(120),
+                    ),
+                    const SizedBox(width: ShadowSpacing.xs),
+                    _PresetChip(
+                      label: 'Nhanh (150)',
+                      isSelected: controller.wpm == 150,
+                      onTap: () => controller.setWpm(150),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         );

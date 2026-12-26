@@ -12,8 +12,8 @@ class PacerController extends ChangeNotifier {
     int initialWpm = PacerCalculator.defaultWpm,
     PacerMode initialMode = PacerMode.sentenceFocus,
     this.enableAudioRecording = false,
-  })  : _wpm = initialWpm,
-        _mode = initialMode {
+  }) : _wpm = initialWpm.clamp(PacerCalculator.minWpm, PacerCalculator.maxWpm),
+       _mode = initialMode {
     _recalculateTimings();
   }
 
@@ -37,6 +37,28 @@ class PacerController extends ChangeNotifier {
   Timer? _tickerTimer;
   Timer? _countdownTimer;
   late PacerPassageTiming _timingPlan;
+
+  ValueChanged<int>? onAudioSeek;
+  bool get followingAudio => onAudioSeek != null;
+
+  void syncReference(int positionMs, {required bool playing}) {
+    _tickerTimer?.cancel();
+    _status = playing ? PacerStatus.running : PacerStatus.paused;
+    final index = passage.sentences.lastIndexWhere(
+      (s) => s.startMs <= positionMs,
+    );
+    _currentIndex = index < 0 ? 0 : index;
+    _totalElapsedMs = positionMs;
+    final sentence = currentSentence;
+    _sentenceElapsedMs = (positionMs - sentence.startMs).clamp(
+      0,
+      sentence.duration.inMilliseconds,
+    );
+    _sentenceProgress = sentence.duration.inMilliseconds > 0
+        ? _sentenceElapsedMs / sentence.duration.inMilliseconds
+        : 0;
+    _safeNotifyListeners();
+  }
 
   // Getters
   int get wpm => _wpm;
@@ -66,6 +88,9 @@ class PacerController extends ChangeNotifier {
 
   /// Continuous progress (0.0 -> 1.0) across the entire passage.
   double get overallProgress {
+    if (followingAudio && passage.durationMs > 0) {
+      return (_totalElapsedMs / passage.durationMs).clamp(0, 1);
+    }
     final totalMs = _timingPlan.totalDurationMs;
     if (totalMs <= 0) return 0.0;
     if (_status == PacerStatus.completed) return 1.0;
@@ -100,7 +125,10 @@ class PacerController extends ChangeNotifier {
   }
 
   void setWpm(int newWpm) {
-    final clamped = newWpm.clamp(PacerCalculator.minWpm, PacerCalculator.maxWpm);
+    final clamped = newWpm.clamp(
+      PacerCalculator.minWpm,
+      PacerCalculator.maxWpm,
+    );
     if (_wpm == clamped) return;
     _wpm = clamped;
     _recalculateTimings();
@@ -145,16 +173,21 @@ class PacerController extends ChangeNotifier {
 
   void _startTicker() {
     _tickerTimer?.cancel();
-    const intervalMs = 16; // ~60fps smooth ticker for continuous scroll & progress
-    _tickerTimer = Timer.periodic(const Duration(milliseconds: intervalMs), (_) {
+    const intervalMs =
+        16; // ~60fps smooth ticker for continuous scroll & progress
+    _tickerTimer = Timer.periodic(const Duration(milliseconds: intervalMs), (
+      _,
+    ) {
       if (_status != PacerStatus.running) return;
 
       _sentenceElapsedMs += intervalMs;
       _totalElapsedMs += intervalMs;
 
       final currentTargetDuration = currentSentenceTiming.durationMs;
-      _sentenceProgress =
-          (_sentenceElapsedMs / currentTargetDuration).clamp(0.0, 1.0);
+      _sentenceProgress = (_sentenceElapsedMs / currentTargetDuration).clamp(
+        0.0,
+        1.0,
+      );
 
       if (_sentenceElapsedMs >= currentTargetDuration) {
         _onSentenceFinished();
@@ -231,6 +264,10 @@ class PacerController extends ChangeNotifier {
 
   void jumpToSentence(int index) {
     if (index < 0 || index >= totalSentences) return;
+    if (followingAudio) {
+      if (_currentIndex != index) onAudioSeek!(index);
+      return;
+    }
     if (_currentIndex == index && _status != PacerStatus.completed) return;
     if (_status == PacerStatus.completed) {
       _status = PacerStatus.idle;

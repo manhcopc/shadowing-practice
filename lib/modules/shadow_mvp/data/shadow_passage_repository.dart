@@ -2,9 +2,26 @@ import '../../../data/local/shared_prefs/storage.dart';
 import '../models/shadow_mvp_models.dart';
 
 class ShadowPassageRepository {
-  const ShadowPassageRepository();
+  const ShadowPassageRepository() : catalog = null, _topics = null;
+  const ShadowPassageRepository.remote(this.catalog, this._topics);
+  final List<ShadowPassage>? catalog;
+  final List<ShadowPassageTopic>? _topics;
+  List<ShadowPassageTopic> get topics =>
+      _topics ?? (catalog ?? _passages).map((p) => p.topic).toSet().toList();
 
   List<ShadowLevelOverview> getLevels() {
+    if (catalog != null) {
+      return ShadowCefrLevel.values.map((level) {
+        final atLevel = catalog!.where((p) => p.level == level);
+        return ShadowLevelOverview(
+          level: level,
+          description: level.title,
+          topics: atLevel.map((p) => p.topic).toSet().toList(),
+          passageCount: atLevel.length,
+          isRecommended: level == ShadowCefrLevel.a2,
+        );
+      }).toList();
+    }
     return [
       const ShadowLevelOverview(
         level: ShadowCefrLevel.a1,
@@ -59,7 +76,7 @@ class ShadowPassageRepository {
     bool favoritesOnly = false,
   }) {
     final favoriteIds = Storage.shadowMvpFavoritePassageIds.toSet();
-    return _passages
+    return (catalog ?? _passages)
         .map((passage) {
           return ShadowPassage(
             id: passage.id,
@@ -68,6 +85,7 @@ class ShadowPassageRepository {
             level: passage.level,
             topic: passage.topic,
             durationMs: passage.durationMs,
+            defaultWpm: passage.defaultWpm,
             transcript: passage.transcript,
             translation: passage.translation,
             audioPath: passage.audioPath,

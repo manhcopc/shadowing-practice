@@ -79,7 +79,7 @@ class _SentenceFocusViewState extends State<SentenceFocusView> {
         final sentences = widget.controller.passage.sentences;
         final timing = widget.controller.currentSentenceTiming;
         final remainingMs =
-            (timing.durationMs * (1.0 - widget.controller.sentenceProgress))
+            ((widget.controller.followingAudio ? timing.sentence.duration.inMilliseconds : timing.durationMs) * (1.0 - widget.controller.sentenceProgress))
                 .round();
         final remainingSec = (remainingMs / 1000).toStringAsFixed(1);
 

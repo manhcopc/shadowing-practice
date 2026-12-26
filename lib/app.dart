@@ -47,7 +47,6 @@ Widget _buildWithProviders({required Widget child}) {
       BlocProvider(create: (_) => splashCubit),
       BlocProvider(create: (_) => themeCubit),
       BlocProvider(create: (_) => authCubit),
-      BlocProvider(create: (_) => cameraCubit),
     ],
     child: child,
   );

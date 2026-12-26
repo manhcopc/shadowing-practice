@@ -6,7 +6,6 @@ import '../../modules/auth/repositories/auth_repository.dart';
 import '../../modules/auth/repositories/token_repository.dart';
 import '../../modules/profile/repositories/user_repository.dart';
 import '../../modules/splash/cubit/splash_cubit.dart';
-import '../services/camera/camera_cubit.dart';
 import '../services/switch_theme/switch_theme_cubit.dart';
 
 import '../app/app_router.dart';
@@ -32,7 +31,6 @@ final themeCubit = getIt<SwitchThemeCubit>();
 final langCubit = getIt<LangCubit>();
 final splashCubit = getIt<SplashCubit>();
 final authCubit = getIt<AuthCubit>();
-final cameraCubit = getIt<CameraCubit>();
 
 // ===== Instances: Logging =====
 

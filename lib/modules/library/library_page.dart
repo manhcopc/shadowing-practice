@@ -1,3 +1,6 @@
+import '../../core/locators/di/getit_utils.dart';
+import '../shadow_mvp/data/lesson_catalog.dart';
+import '../shadow_mvp/presentation/catalog_view.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
@@ -13,91 +16,94 @@ class LibraryPage extends StatefulWidget {
 }
 
 class _LibraryPageState extends State<LibraryPage> {
-  final ShadowPassageRepository _repository = const ShadowPassageRepository();
   ShadowCefrLevel? _level;
   ShadowPassageTopic? _topic;
   bool _favoritesOnly = false;
 
   @override
-  Widget build(BuildContext context) {
-    final featured = _repository.getFeaturedPassage();
-    final passages = _repository.getPassages(
-      level: _level,
-      topic: _topic,
-      favoritesOnly: _favoritesOnly,
-    );
+  Widget build(BuildContext context) => CatalogView(
+    builder: (repository) {
+      final featured = repository.getFeaturedPassage();
+      final passages = repository.getPassages(
+        level: _level,
+        topic: _topic,
+        favoritesOnly: _favoritesOnly,
+      );
 
-    return ShadowEditorialScaffold(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          const ShadowEditorialHeader(
-            wordmark: 'Library',
-            metadata: 'Read, listen, shadow',
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              ShadowSpacing.lg,
-              ShadowSpacing.lg,
-              ShadowSpacing.lg,
-              ShadowSpacing.xxl,
+      return ShadowEditorialScaffold(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            const ShadowEditorialHeader(
+              wordmark: 'Library',
+              metadata: 'Read, listen, shadow',
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Shadowing Library',
-                  style: ShadowType.displayMedium,
-                ),
-                const SizedBox(height: ShadowSpacing.sm),
-                const Text(
-                  'Read, listen, and shadow curated passages.',
-                  style: ShadowType.body,
-                ),
-                const SizedBox(height: ShadowSpacing.xl),
-                _FeaturedPassage(passage: featured),
-                const SizedBox(height: ShadowSpacing.xl),
-                const ShadowMetadataLabel('Level'),
-                const SizedBox(height: ShadowSpacing.sm),
-                _LevelFilters(
-                  selected: _level,
-                  onSelected: (level) => setState(() => _level = level),
-                ),
-                const SizedBox(height: ShadowSpacing.lg),
-                const ShadowMetadataLabel('Topic'),
-                const SizedBox(height: ShadowSpacing.sm),
-                _TopicFilters(
-                  selected: _topic,
-                  onSelected: (topic) => setState(() => _topic = topic),
-                ),
-                const SizedBox(height: ShadowSpacing.lg),
-                ShadowPill(
-                  label: _favoritesOnly ? 'Saved only' : 'Saved',
-                  selected: _favoritesOnly,
-                  onTap: () => setState(() => _favoritesOnly = !_favoritesOnly),
-                ),
-                const SizedBox(height: ShadowSpacing.xl),
-                if (passages.isEmpty)
-                  const _EmptyLibraryState()
-                else
-                  for (final entry in passages.indexed) ...[
-                    _PassageTile(
-                      index: entry.$1 + 1,
-                      passage: entry.$2,
-                      onFavorite: () async {
-                        await _repository.toggleFavorite(entry.$2.id);
-                        if (mounted) setState(() {});
-                      },
-                    ),
-                    const SizedBox(height: ShadowSpacing.md),
-                  ],
-              ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                ShadowSpacing.lg,
+                ShadowSpacing.lg,
+                ShadowSpacing.lg,
+                ShadowSpacing.xxl,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Shadowing Library',
+                    style: ShadowType.displayMedium,
+                  ),
+                  const SizedBox(height: ShadowSpacing.sm),
+                  const Text(
+                    'Read, listen, and shadow curated passages.',
+                    style: ShadowType.body,
+                  ),
+                  const SizedBox(height: ShadowSpacing.xl),
+                  _FeaturedPassage(passage: featured),
+                  const SizedBox(height: ShadowSpacing.xl),
+                  const ShadowMetadataLabel('Level'),
+                  const SizedBox(height: ShadowSpacing.sm),
+                  _LevelFilters(
+                    selected: _level,
+                    onSelected: (level) => setState(() => _level = level),
+                  ),
+                  const SizedBox(height: ShadowSpacing.lg),
+                  const ShadowMetadataLabel('Topic'),
+                  const SizedBox(height: ShadowSpacing.sm),
+                  _TopicFilters(
+                    topics: repository.topics,
+                    selected: _topic,
+                    onSelected: (topic) => setState(() => _topic = topic),
+                  ),
+                  const SizedBox(height: ShadowSpacing.lg),
+                  ShadowPill(
+                    label: _favoritesOnly ? 'Saved only' : 'Saved',
+                    selected: _favoritesOnly,
+                    onTap: () =>
+                        setState(() => _favoritesOnly = !_favoritesOnly),
+                  ),
+                  const SizedBox(height: ShadowSpacing.xl),
+                  if (passages.isEmpty)
+                    const _EmptyLibraryState()
+                  else
+                    for (final entry in passages.indexed) ...[
+                      _PassageTile(
+                        index: entry.$1 + 1,
+                        passage: entry.$2,
+                        onFavorite: () async {
+                          await getIt<LessonCatalog>().favorite(entry.$2.id);
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                      const SizedBox(height: ShadowSpacing.md),
+                    ],
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
+    },
+  );
 }
 
 class _FeaturedPassage extends StatelessWidget {
@@ -121,9 +127,8 @@ class _FeaturedPassage extends StatelessWidget {
           const SizedBox(height: ShadowSpacing.lg),
           ShadowCtaButton(
             label: 'Practice Featured Drill',
-            onPressed: () => context.router.push(
-              PacerPracticeRoute(passageId: passage.id),
-            ),
+            onPressed: () =>
+                context.router.push(PacerPracticeRoute(passageId: passage.id)),
           ),
         ],
       ),
@@ -160,7 +165,12 @@ class _LevelFilters extends StatelessWidget {
 }
 
 class _TopicFilters extends StatelessWidget {
-  const _TopicFilters({required this.selected, required this.onSelected});
+  final List<ShadowPassageTopic> topics;
+  const _TopicFilters({
+    required this.topics,
+    required this.selected,
+    required this.onSelected,
+  });
 
   final ShadowPassageTopic? selected;
   final ValueChanged<ShadowPassageTopic?> onSelected;
@@ -176,7 +186,7 @@ class _TopicFilters extends StatelessWidget {
           selected: selected == null,
           onTap: () => onSelected(null),
         ),
-        for (final topic in ShadowPassageTopic.values)
+        for (final topic in topics)
           ShadowPill(
             label: topic.label,
             selected: selected == topic,
@@ -239,9 +249,8 @@ class _PassageTile extends StatelessWidget {
           const SizedBox(height: ShadowSpacing.md),
           ShadowCtaButton(
             label: 'Practice',
-            onPressed: () => context.router.push(
-              PacerPracticeRoute(passageId: passage.id),
-            ),
+            onPressed: () =>
+                context.router.push(PacerPracticeRoute(passageId: passage.id)),
           ),
         ],
       ),
