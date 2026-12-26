@@ -183,13 +183,9 @@ class _PracticeState extends State<_Practice> {
                 ShadowPill(label: _passage.level.code, selected: true),
               ],
             ),
-            const SizedBox(height: ShadowSpacing.md),
+            const SizedBox(height: ShadowSpacing.sm),
 
-            // WPM & Mode Selector Bar
-            WpmSelectorBar(controller: _controller),
-            const SizedBox(height: ShadowSpacing.md),
-
-            // Main Reading View (Dual Mode)
+            // Main Reading View (Dual Mode) — maximized center area
             Expanded(
               child: AnimatedBuilder(
                 animation: _controller,
@@ -203,21 +199,48 @@ class _PracticeState extends State<_Practice> {
                 },
               ),
             ),
-            const SizedBox(height: ShadowSpacing.md),
+            const SizedBox(height: ShadowSpacing.sm),
 
-            // Bottom Controls Bar
-            if (_passage.audioPath.startsWith('https://'))
-              ReferenceAudioControls(controller: _controller),
-            ListenableBuilder(
-              listenable: _controller,
-              builder: (_, _) => _controller.followingAudio
-                  ? const SizedBox.shrink()
-                  : PacerControlsBar(
+            // Unified Compact Editorial Bottom Control Dock
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: ShadowColors.paper,
+                borderRadius: const BorderRadius.all(ShadowRadius.lg),
+                border: Border.all(color: ShadowColors.divider),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  WpmSelectorBar(controller: _controller),
+                  const SizedBox(height: ShadowSpacing.sm),
+                  if (_passage.audioPath.startsWith('https://'))
+                    ReferenceAudioControls(
+                      controller: _controller,
+                      wpmControls: PacerControlsBar(
+                        controller: _controller,
+                        onFinish: _controller.finish,
+                      ),
+                    )
+                  else
+                    PacerControlsBar(
                       controller: _controller,
                       onFinish: _controller.finish,
                     ),
+                ],
+              ),
             ),
-            const SizedBox(height: ShadowSpacing.md),
+            const SizedBox(height: ShadowSpacing.sm),
           ],
         ),
       ),

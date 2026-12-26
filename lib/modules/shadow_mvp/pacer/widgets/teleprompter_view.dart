@@ -83,11 +83,15 @@ class _TeleprompterViewState extends State<TeleprompterView> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'CUỘN LIÊN TỤC · ${(widget.controller.overallProgress * 100).round()}%',
-                      style: ShadowType.metadata.copyWith(
-                        color: ShadowColors.muted,
-                        fontSize: 10,
+                    Flexible(
+                      child: Text(
+                        'CUỘN LIÊN TỤC · ${(widget.controller.overallProgress * 100).round()}%',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ShadowType.metadata.copyWith(
+                          color: ShadowColors.muted,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
                     Row(
@@ -187,77 +191,16 @@ class _TeleprompterViewState extends State<TeleprompterView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               for (int i = 0; i < sentences.length; i++)
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
+                                _TeleprompterSentenceItem(
+                                  text: sentences[i].text,
+                                  translation: sentences[i].translation,
+                                  showTranslation:
+                                      widget.controller.showTranslation,
+                                  isActive:
+                                      i == widget.controller.currentIndex,
+                                  isPast: i < widget.controller.currentIndex,
                                   onTap: () =>
                                       widget.controller.jumpToSentence(i),
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(
-                                      bottom: ShadowSpacing.lg,
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          sentences[i].text,
-                                          style: ShadowType.displayMedium
-                                              .copyWith(
-                                                fontSize: 25,
-                                                height: 1.48,
-                                                fontWeight:
-                                                    i ==
-                                                        widget
-                                                            .controller
-                                                            .currentIndex
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w400,
-                                                color:
-                                                    i ==
-                                                        widget
-                                                            .controller
-                                                            .currentIndex
-                                                    ? ShadowColors.ink
-                                                    : i <
-                                                          widget
-                                                              .controller
-                                                              .currentIndex
-                                                    ? ShadowColors.muted
-                                                          .withValues(
-                                                            alpha: 0.45,
-                                                          )
-                                                    : ShadowColors.graphite
-                                                          .withValues(
-                                                            alpha: 0.78,
-                                                          ),
-                                              ),
-                                        ),
-                                        if (widget
-                                            .controller
-                                            .showTranslation) ...[
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            sentences[i].translation,
-                                            style: ShadowType.body.copyWith(
-                                              fontSize: 14,
-                                              height: 1.4,
-                                              fontStyle: FontStyle.italic,
-                                              color:
-                                                  i ==
-                                                      widget
-                                                          .controller
-                                                          .currentIndex
-                                                  ? ShadowColors.muted
-                                                  : ShadowColors.muted
-                                                        .withValues(
-                                                          alpha: 0.45,
-                                                        ),
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
                                 ),
                             ],
                           ),
@@ -288,6 +231,97 @@ class _TeleprompterViewState extends State<TeleprompterView> {
           ),
         );
       },
+    );
+  }
+}
+
+class _TeleprompterSentenceItem extends StatelessWidget {
+  const _TeleprompterSentenceItem({
+    required this.text,
+    required this.translation,
+    required this.showTranslation,
+    required this.isActive,
+    required this.isPast,
+    required this.onTap,
+  });
+
+  final String text;
+  final String translation;
+  final bool showTranslation;
+  final bool isActive;
+  final bool isPast;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = isActive
+        ? ShadowColors.ink
+        : isPast
+        ? ShadowColors.muted.withValues(alpha: 0.42)
+        : ShadowColors.graphite.withValues(alpha: 0.68);
+
+    final translationColor = isActive
+        ? ShadowColors.muted
+        : ShadowColors.muted.withValues(alpha: 0.42);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: ShadowSpacing.lg),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                width: 3,
+                margin: const EdgeInsets.only(right: ShadowSpacing.md),
+                decoration: BoxDecoration(
+                  color: isActive
+                      ? ShadowColors.ink.withValues(alpha: 0.7)
+                      : Colors.transparent,
+                  borderRadius: const BorderRadius.all(ShadowRadius.sm),
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      style: ShadowType.displayMedium.copyWith(
+                        fontSize: 21,
+                        height: 1.52,
+                        fontWeight: FontWeight.w500,
+                        color: textColor,
+                      ),
+                      child: Text(text),
+                    ),
+                    if (showTranslation) ...[
+                      const SizedBox(height: 5),
+                      AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOut,
+                        style: ShadowType.body.copyWith(
+                          fontSize: 13.5,
+                          height: 1.42,
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.w400,
+                          color: translationColor,
+                        ),
+                        child: Text(translation),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

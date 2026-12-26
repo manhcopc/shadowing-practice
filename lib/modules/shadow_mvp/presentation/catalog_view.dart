@@ -17,7 +17,9 @@ class CatalogView extends StatelessWidget {
         builder: (_, state) {
           if (state.hasError) {
             return LessonStatus(
-              message: 'Could not load lessons.',
+              message: !catalog.isConfigured
+                  ? 'Missing SHADOW_API_KEY.\nRun with --dart-define-from-file=.dart_tool/shadow-local.json'
+                  : 'Could not load lessons.',
               retry: catalog.retry,
             );
           }

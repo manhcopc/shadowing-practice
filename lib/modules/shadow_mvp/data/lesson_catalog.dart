@@ -1,35 +1,44 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../../common/constants/constants.dart';
 import 'lesson_api.dart';
 import 'shadow_passage_repository.dart';
 import '../models/shadow_mvp_models.dart';
 
 class LessonCatalog extends ChangeNotifier {
-  LessonCatalog(this.api);
+  LessonCatalog(this.api, {this.isConfigured = true});
   factory LessonCatalog.configured() {
     const overrideUrl = String.fromEnvironment('SHADOW_API_URL');
     const overrideKey = String.fromEnvironment('SHADOW_API_KEY');
-    final url = overrideUrl.isEmpty
-        ? dotenv.env['SHADOW_API_URL']
-        : overrideUrl;
-    final key = overrideKey.isEmpty
-        ? dotenv.env['SHADOW_API_KEY']
-        : overrideKey;
+    final envUrl = dotenv.isInitialized ? dotenv.env['SHADOW_API_URL'] : null;
+    final envKey = dotenv.isInitialized ? dotenv.env['SHADOW_API_KEY'] : null;
+    final url = overrideUrl.isNotEmpty
+        ? overrideUrl
+        : (envUrl != null && envUrl.isNotEmpty
+              ? envUrl
+              : AppConstants.defaultShadowApiUrl);
+    final key = overrideKey.isNotEmpty ? overrideKey : (envKey ?? '');
     return LessonCatalog(
       LessonApi(
         Dio(
           BaseOptions(
-            baseUrl: url ?? '',
-            headers: {'x-api-key': key ?? ''},
+            baseUrl: url,
+            headers: {
+              'x-api-key': key,
+              'Accept': 'application/json',
+              'User-Agent': 'ShadowingPractice/1.0',
+            },
             connectTimeout: const Duration(seconds: 10),
             receiveTimeout: const Duration(seconds: 15),
           ),
         ),
       ),
+      isConfigured: key.isNotEmpty,
     );
   }
   final LessonApi api;
+  final bool isConfigured;
   Future<ShadowPassageRepository>? _catalog;
   Map<String, ShadowPassageTopic> _topics = {};
   Future<ShadowPassageRepository> load() => _catalog ??= _load();

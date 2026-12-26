@@ -15,8 +15,6 @@ class SentenceFocusView extends StatefulWidget {
 }
 
 class _SentenceFocusViewState extends State<SentenceFocusView> {
-  static const double _wheelItemExtent = 168.0;
-
   late FixedExtentScrollController _wheelController;
   int _lastSyncedIndex = 0;
   bool _isProgrammaticScroll = false;
@@ -165,121 +163,152 @@ class _SentenceFocusViewState extends State<SentenceFocusView> {
 
               // Wheel Picker Area
               Expanded(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Center Selection Highlight Window (Wheel Picker style)
-                    IgnorePointer(
-                      child: Container(
-                        height: _wheelItemExtent,
-                        width: double.infinity,
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: ShadowSpacing.md,
-                        ),
-                        decoration: BoxDecoration(
-                          color: ShadowColors.faint.withValues(alpha: 0.65),
-                          borderRadius: const BorderRadius.all(ShadowRadius.md),
-                          border: Border.symmetric(
-                            horizontal: BorderSide(
-                              color: ShadowColors.ink.withValues(alpha: 0.22),
-                              width: 1.2,
-                            ),
-                          ),
-                        ),
-                        alignment: Alignment.bottomCenter,
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(
-                            bottom: ShadowRadius.md,
-                          ),
-                          child: LinearProgressIndicator(
-                            value: widget.controller.sentenceProgress,
-                            minHeight: 4,
-                            backgroundColor: Colors.transparent,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              widget.controller.isRunning
-                                  ? ShadowColors.ink
-                                  : ShadowColors.divider,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final itemExtent = (constraints.maxHeight * 0.74).clamp(
+                      220.0,
+                      300.0,
+                    );
+                    final innerWidth = (constraints.maxWidth -
+                            ShadowSpacing.xl * 2)
+                        .clamp(160.0, double.infinity);
 
-                    // 3D Wheel Scroll View
-                    ListWheelScrollView.useDelegate(
-                      controller: _wheelController,
-                      itemExtent: _wheelItemExtent,
-                      diameterRatio: 2.2,
-                      perspective: 0.0025,
-                      overAndUnderCenterOpacity: 0.28,
-                      physics: const FixedExtentScrollPhysics(),
-                      onSelectedItemChanged: (index) {
-                        if (!_isProgrammaticScroll) {
-                          _lastSyncedIndex = index;
-                          widget.controller.jumpToSentence(index);
-                        }
-                      },
-                      childDelegate: ListWheelChildBuilderDelegate(
-                        childCount: sentences.length,
-                        builder: (context, index) {
-                          if (index < 0 || index >= sentences.length) {
-                            return null;
-                          }
-                          final sentence = sentences[index];
-                          final isActive =
-                              index == widget.controller.currentIndex;
-
-                          return GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () =>
-                                widget.controller.jumpToSentence(index),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: ShadowSpacing.xl,
-                                vertical: ShadowSpacing.sm,
+                    return Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Center Selection Highlight Window (Wheel Picker style)
+                        IgnorePointer(
+                          child: Container(
+                            height: itemExtent,
+                            width: double.infinity,
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: ShadowSpacing.md,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ShadowColors.faint.withValues(alpha: 0.65),
+                              borderRadius: const BorderRadius.all(
+                                ShadowRadius.md,
                               ),
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      sentence.text,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 3,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: ShadowType.displayMedium.copyWith(
-                                        fontSize: isActive ? 22 : 19,
-                                        height: 1.3,
-                                        fontWeight: isActive
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                        color: ShadowColors.ink,
-                                      ),
-                                    ),
-                                    if (widget.controller.showTranslation) ...[
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        sentence.translation,
-                                        textAlign: TextAlign.center,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: ShadowType.body.copyWith(
-                                          fontSize: 13,
-                                          color: ShadowColors.muted,
-                                          fontStyle: FontStyle.italic,
-                                          height: 1.3,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
+                              border: Border.symmetric(
+                                horizontal: BorderSide(
+                                  color: ShadowColors.ink.withValues(
+                                    alpha: 0.22,
+                                  ),
+                                  width: 1.2,
                                 ),
                               ),
                             ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                            alignment: Alignment.bottomCenter,
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.vertical(
+                                bottom: ShadowRadius.md,
+                              ),
+                              child: LinearProgressIndicator(
+                                value: widget.controller.sentenceProgress,
+                                minHeight: 4,
+                                backgroundColor: Colors.transparent,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  widget.controller.isRunning
+                                      ? ShadowColors.ink
+                                      : ShadowColors.divider,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // 3D Wheel Scroll View
+                        ListWheelScrollView.useDelegate(
+                          controller: _wheelController,
+                          itemExtent: itemExtent,
+                          diameterRatio: 2.4,
+                          perspective: 0.002,
+                          overAndUnderCenterOpacity: 0.28,
+                          physics: const FixedExtentScrollPhysics(),
+                          onSelectedItemChanged: (index) {
+                            if (!_isProgrammaticScroll) {
+                              _lastSyncedIndex = index;
+                              widget.controller.jumpToSentence(index);
+                            }
+                          },
+                          childDelegate: ListWheelChildBuilderDelegate(
+                            childCount: sentences.length,
+                            builder: (context, index) {
+                              if (index < 0 || index >= sentences.length) {
+                                return null;
+                              }
+                              final sentence = sentences[index];
+                              final baseFontSize = sentence.text.length > 110
+                                  ? 18.0
+                                  : 20.0;
+
+                              return GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () =>
+                                    widget.controller.jumpToSentence(index),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: ShadowSpacing.xl,
+                                    vertical: ShadowSpacing.sm,
+                                  ),
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: innerWidth,
+                                      height: itemExtent - ShadowSpacing.md,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.center,
+                                        child: SizedBox(
+                                          width: innerWidth,
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                sentence.text,
+                                                textAlign: TextAlign.center,
+                                                softWrap: true,
+                                                style: ShadowType.displayMedium
+                                                    .copyWith(
+                                                      fontSize: baseFontSize,
+                                                      height: 1.35,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: ShadowColors.ink,
+                                                    ),
+                                              ),
+                                              if (widget
+                                                  .controller
+                                                  .showTranslation) ...[
+                                                const SizedBox(height: 8),
+                                                Text(
+                                                  sentence.translation,
+                                                  textAlign: TextAlign.center,
+                                                  softWrap: true,
+                                                  style: ShadowType.body
+                                                      .copyWith(
+                                                        fontSize: 13.5,
+                                                        color:
+                                                            ShadowColors.muted,
+                                                        fontStyle:
+                                                            FontStyle.italic,
+                                                        height: 1.35,
+                                                      ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],

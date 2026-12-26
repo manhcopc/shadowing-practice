@@ -167,11 +167,75 @@ void main() {
           expect(find.text(s.text), findsWidgets);
         }
 
-        // Tap speed preset 'Nhanh (150)'
-        await tester.tap(find.text('Nhanh (150)'));
+        // Tap '+' speed button to increase WPM
+        await tester.tap(find.byTooltip('Tăng tốc độ'));
         await tester.pumpAndSettle();
 
         expect(find.text('HOÀN THÀNH BÀI ĐỌC'), findsNothing);
+        expect(find.text('ĐANG TẠM DỪNG'), findsNothing);
+        expect(find.byIcon(Icons.headphones), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'sentence focus renders full long sentences without ellipsis truncation',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final passage = const ShadowPassageRepository().getFeaturedPassage();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: PacerPracticePage(
+              passageId: passage.id,
+              enableAudioRecording: false,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final sentenceText = tester.widget<Text>(
+          find.text(passage.sentences.first.text),
+        );
+        expect(sentenceText.maxLines, isNull);
+        expect(sentenceText.overflow, isNull);
+      },
+    );
+
+    testWidgets(
+      'teleprompter keeps font size and weight consistent for active and inactive sentences',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final passage = const ShadowPassageRepository().getFeaturedPassage();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: PacerPracticePage(
+              passageId: passage.id,
+              enableAudioRecording: false,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('CUỘN CHỮ'));
+        await tester.pumpAndSettle();
+
+        final styles = tester
+            .widgetList<AnimatedDefaultTextStyle>(
+              find.byType(AnimatedDefaultTextStyle),
+            )
+            .where((w) => w.style.fontSize == 21)
+            .toList();
+        expect(styles.length, equals(passage.sentences.length));
+        for (final s in styles) {
+          expect(s.style.fontWeight, equals(FontWeight.w500));
+        }
+        // Active sentence has distinct color from upcoming sentences
+        expect(styles[0].style.color, isNot(equals(styles[1].style.color)));
       },
     );
   });

@@ -1,11 +1,19 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import '../design/shadow_design_tokens.dart';
 import '../pacer/pacer_controller.dart';
 
 class ReferenceAudioControls extends StatefulWidget {
-  const ReferenceAudioControls({super.key, required this.controller});
+  const ReferenceAudioControls({
+    super.key,
+    required this.controller,
+    required this.wpmControls,
+  });
+
   final PacerController controller;
+  final Widget wpmControls;
+
   @override
   State<ReferenceAudioControls> createState() => _ReferenceAudioControlsState();
 }
@@ -88,7 +96,7 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
       if (mounted && version == _version) {
         await _stop();
         if (mounted) {
-          setState(() => _error = 'Could not play audio. Try again.');
+          setState(() => _error = 'Không thể phát âm thanh. Vui lòng thử lại.');
         }
       }
     }
@@ -117,67 +125,178 @@ class _ReferenceAudioControlsState extends State<ReferenceAudioControls> {
 
   @override
   Widget build(BuildContext context) {
-    if (_track == null) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_error != null) Text(_error!),
-          Wrap(
-            children: [
-              TextButton.icon(
-                onPressed: () => _load(_Track.passage, 0),
-                icon: const Icon(Icons.headphones),
-                label: const Text('Nghe toàn bài'),
+    final done = _player.processingState == ProcessingState.completed;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_error != null) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              _error!,
+              style: ShadowType.caption.copyWith(
+                fontSize: 11,
+                color: ShadowColors.warning,
               ),
-              TextButton(
-                onPressed: () => _load(_Track.sentence, pacer.currentIndex),
-                child: const Text('Nghe câu'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+
+        // Editorial Segmented Toggle: Đọc theo WPM | Nghe toàn bài | Nghe câu
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: ShadowColors.faint,
+            border: Border.all(color: ShadowColors.divider),
+            borderRadius: const BorderRadius.all(ShadowRadius.sm),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _AudioSegment(
+                  label: 'Đọc theo WPM',
+                  selected: _track == null,
+                  onTap: _track == null ? null : _stop,
+                ),
+              ),
+              Expanded(
+                child: _AudioSegment(
+                  label: 'Nghe toàn bài',
+                  selected: _track == _Track.passage,
+                  onTap: () => _load(_Track.passage, 0),
+                ),
+              ),
+              Expanded(
+                child: _AudioSegment(
+                  label: 'Nghe câu',
+                  selected: _track == _Track.sentence,
+                  onTap: () => _load(_Track.sentence, pacer.currentIndex),
+                ),
               ),
             ],
           ),
-        ],
-      );
-    }
-    final done = _player.processingState == ProcessingState.completed;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        IconButton(
-          tooltip: 'Câu trước',
-          onPressed: !_loading && pacer.currentIndex > 0
-              ? () => _load(_track!, pacer.currentIndex - 1)
-              : null,
-          icon: const Icon(Icons.skip_previous),
         ),
-        IconButton(
-          tooltip: 'Phát / tạm dừng',
-          onPressed: _loading
-              ? null
-              : () async {
-                  if (done) {
-                    await _load(_track!, _track == _Track.passage ? 0 : _index);
-                  } else if (_player.playing) {
-                    await _player.pause();
-                  } else {
-                    await _player.play();
-                  }
-                },
-          icon: _loading
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Icon(!done && _player.playing ? Icons.pause : Icons.play_arrow),
-        ),
-        IconButton(
-          tooltip: 'Câu sau',
-          onPressed: !_loading && pacer.currentIndex + 1 < pacer.totalSentences
-              ? () => _load(_track!, pacer.currentIndex + 1)
-              : null,
-          icon: const Icon(Icons.skip_next),
-        ),
-        TextButton(onPressed: _stop, child: const Text('Đọc theo WPM')),
+
+        const SizedBox(height: ShadowSpacing.sm),
+
+        if (_track == null)
+          widget.wpmControls
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              IconButton(
+                tooltip: 'Câu trước',
+                iconSize: 24,
+                color: ShadowColors.ink,
+                disabledColor: ShadowColors.muted.withValues(alpha: 0.35),
+                visualDensity: VisualDensity.compact,
+                onPressed: !_loading && pacer.currentIndex > 0
+                    ? () => _load(_track!, pacer.currentIndex - 1)
+                    : null,
+                icon: const Icon(Icons.skip_previous_rounded),
+              ),
+              Tooltip(
+                message: 'Phát / tạm dừng',
+                child: GestureDetector(
+                  onTap: _loading
+                      ? null
+                      : () async {
+                          if (done) {
+                            await _load(
+                              _track!,
+                              _track == _Track.passage ? 0 : _index,
+                            );
+                          } else if (_player.playing) {
+                            await _player.pause();
+                          } else {
+                            await _player.play();
+                          }
+                        },
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    decoration: const BoxDecoration(
+                      color: ShadowColors.cta,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: _loading
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: ShadowColors.paper,
+                            ),
+                          )
+                        : Icon(
+                            !done && _player.playing
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            color: ShadowColors.paper,
+                            size: 26,
+                          ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Câu sau',
+                iconSize: 24,
+                color: ShadowColors.ink,
+                disabledColor: ShadowColors.muted.withValues(alpha: 0.35),
+                visualDensity: VisualDensity.compact,
+                onPressed:
+                    !_loading && pacer.currentIndex + 1 < pacer.totalSentences
+                    ? () => _load(_track!, pacer.currentIndex + 1)
+                    : null,
+                icon: const Icon(Icons.skip_next_rounded),
+              ),
+            ],
+          ),
       ],
+    );
+  }
+}
+
+class _AudioSegment extends StatelessWidget {
+  const _AudioSegment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? ShadowColors.ink : Colors.transparent,
+          borderRadius: const BorderRadius.all(Radius.circular(6)),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: ShadowType.caption.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: selected ? ShadowColors.paper : ShadowColors.graphite,
+          ),
+        ),
+      ),
     );
   }
 }

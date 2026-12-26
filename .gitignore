@@ -83,7 +83,7 @@ app.*.map.json
 
 #Enviroment
 *.env
-!.env
+.env
 
 # Android related
 **/android/**/gradle-wrapper.jar

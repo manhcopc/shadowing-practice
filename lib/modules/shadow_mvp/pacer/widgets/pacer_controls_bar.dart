@@ -20,136 +20,87 @@ class PacerControlsBar extends StatelessWidget {
         final isRunning = controller.isRunning;
         final isIdle = controller.isIdle;
 
-        return Column(
-          mainAxisSize: MainAxisSize.min,
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            // Pacer running status badge
-            if (isRunning || controller.isPaused) ...[
-              Padding(
-                padding: const EdgeInsets.only(bottom: ShadowSpacing.sm),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: isRunning ? ShadowColors.success : Colors.amber,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      isRunning ? 'ĐANG CHẠY NHỊP ĐỌC' : 'ĐANG TẠM DỪNG',
-                      style: ShadowType.metadata.copyWith(
-                        fontSize: 10,
-                        color: isRunning
-                            ? ShadowColors.success
-                            : ShadowColors.muted,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ],
+            // Reset / Restart
+            IconButton(
+              icon: const Icon(Icons.refresh_rounded),
+              iconSize: 20,
+              color: ShadowColors.ink,
+              disabledColor: ShadowColors.muted.withValues(alpha: 0.35),
+              tooltip: 'Bắt đầu lại',
+              visualDensity: VisualDensity.compact,
+              onPressed: (isIdle && controller.currentIndex == 0)
+                  ? null
+                  : controller.reset,
+            ),
+
+            // Previous sentence
+            IconButton(
+              icon: const Icon(Icons.skip_previous_rounded),
+              iconSize: 24,
+              color: ShadowColors.ink,
+              disabledColor: ShadowColors.muted.withValues(alpha: 0.35),
+              tooltip: 'Câu trước',
+              visualDensity: VisualDensity.compact,
+              onPressed: controller.currentIndex > 0
+                  ? controller.previousSentence
+                  : null,
+            ),
+
+            // Compact Center Action Button (Start / Pause / Resume)
+            GestureDetector(
+              onTap: () {
+                if (isIdle || controller.isCompleted) {
+                  controller.start();
+                } else {
+                  controller.togglePlayPause();
+                }
+              },
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: const BoxDecoration(
+                  color: ShadowColors.cta,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isIdle || controller.isCompleted
+                      ? Icons.play_arrow_rounded
+                      : isRunning
+                      ? Icons.pause_rounded
+                      : Icons.play_arrow_rounded,
+                  color: ShadowColors.paper,
+                  size: 26,
                 ),
               ),
-            ],
+            ),
 
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ShadowSpacing.lg,
-                vertical: ShadowSpacing.md,
-              ),
-              decoration: BoxDecoration(
-                color: ShadowColors.paper,
-                borderRadius: const BorderRadius.all(ShadowRadius.lg),
-                border: Border.all(color: ShadowColors.divider),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  // Reset / Restart
-                  IconButton(
-                    icon: const Icon(Icons.refresh_rounded),
-                    iconSize: 24,
-                    color: ShadowColors.ink,
-                    tooltip: 'Bắt đầu lại',
-                    onPressed: (isIdle && controller.currentIndex == 0)
-                        ? null
-                        : controller.reset,
-                  ),
+            // Next sentence
+            IconButton(
+              icon: const Icon(Icons.skip_next_rounded),
+              iconSize: 24,
+              color: ShadowColors.ink,
+              disabledColor: ShadowColors.muted.withValues(alpha: 0.35),
+              tooltip: 'Câu tiếp theo',
+              visualDensity: VisualDensity.compact,
+              onPressed: controller.currentIndex < controller.totalSentences - 1
+                  ? controller.nextSentence
+                  : null,
+            ),
 
-                  // Previous sentence
-                  IconButton(
-                    icon: const Icon(Icons.skip_previous_rounded),
-                    iconSize: 28,
-                    color: ShadowColors.ink,
-                    tooltip: 'Câu trước',
-                    onPressed: controller.currentIndex > 0
-                        ? controller.previousSentence
-                        : null,
-                  ),
-
-                  // Big Center Action Button (Start / Pause / Resume)
-                  GestureDetector(
-                    onTap: () {
-                      if (isIdle || controller.isCompleted) {
-                        controller.start();
-                      } else {
-                        controller.togglePlayPause();
-                      }
-                    },
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      decoration: const BoxDecoration(
-                        color: ShadowColors.cta,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        isIdle || controller.isCompleted
-                            ? Icons.play_arrow_rounded
-                            : isRunning
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: ShadowColors.paper,
-                        size: 34,
-                      ),
-                    ),
-                  ),
-
-                  // Next sentence
-                  IconButton(
-                    icon: const Icon(Icons.skip_next_rounded),
-                    iconSize: 28,
-                    color: ShadowColors.ink,
-                    tooltip: 'Câu tiếp theo',
-                    onPressed:
-                        controller.currentIndex < controller.totalSentences - 1
-                        ? controller.nextSentence
-                        : null,
-                  ),
-
-                  // Finish Button
-                  IconButton(
-                    icon: const Icon(Icons.check_circle_outline_rounded),
-                    iconSize: 26,
-                    color: (isRunning || controller.isPaused)
-                        ? ShadowColors.success
-                        : ShadowColors.muted,
-                    tooltip: 'Hoàn thành',
-                    onPressed: (isRunning || controller.isPaused)
-                        ? onFinish
-                        : null,
-                  ),
-                ],
-              ),
+            // Finish Button
+            IconButton(
+              icon: const Icon(Icons.check_circle_outline_rounded),
+              iconSize: 22,
+              color: (isRunning || controller.isPaused)
+                  ? ShadowColors.success
+                  : ShadowColors.muted.withValues(alpha: 0.4),
+              disabledColor: ShadowColors.muted.withValues(alpha: 0.35),
+              tooltip: 'Hoàn thành',
+              visualDensity: VisualDensity.compact,
+              onPressed: (isRunning || controller.isPaused) ? onFinish : null,
             ),
           ],
         );

@@ -3,6 +3,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 class AppConstants {
   AppConstants._();
   static const nameApp = 'Shadowing Practice';
+  static const String defaultShadowApiUrl =
+      'https://shadowing-practice-api.manhcopc.workers.dev';
   static final String baseUrlFunction = dotenv.env['API_URL_FUNCTION'] ?? '';
 
   static const String androidPackageName = 'com.manhcopc.echo';

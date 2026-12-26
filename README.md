@@ -1,15 +1,31 @@
-# rvc_moblile_application
+# Shadowing Practice
 
-A new Flutter project.
+Ứng dụng Flutter luyện nói tiếng Anh theo kỹ thuật Shadowing (`com.manhcopc.echo`).
 
-## Chạy Flutter với danh mục bài học
+## Kết nối API Cloudflare Workers
 
-Khởi động API Node.js trong `shadowing-backend`. Từ thư mục Flutter, chạy:
+Mặc định app trỏ tới Cloudflare Worker production:
+
+- **Base URL:** `https://shadowing-practice-api.manhcopc.workers.dev`
+- **File cấu hình cục bộ (không commit):** `.dart_tool/shadow-local.json` chứa `SHADOW_API_URL` và `SHADOW_API_KEY`.
+
+Chạy app trên Simulator hoặc iPhone thật:
 
 ```sh
 flutter run --dart-define-from-file=.dart_tool/shadow-local.json
 ```
 
-File JSON cục bộ có hai trường: `SHADOW_API_URL` là địa chỉ gốc của backend và `SHADOW_API_KEY` là API key dành cho mobile. iOS Simulator dùng `http://127.0.0.1:3000`; Android Emulator dùng `http://10.0.2.2:3000`. Trên điện thoại, dùng địa chỉ LAN của máy chạy backend hoặc API HTTPS đã triển khai. Khóa server Supabase chỉ nằm ở backend.
+*(Hoặc bấm **F5 / Run** trong VS Code với cấu hình có sẵn tại `.vscode/launch.json`.)*
 
-Chạy `flutter test` cho bộ test cục bộ. Để kiểm tra với dữ liệu thật, chạy `flutter test integration_test/live_lessons_test.dart -d <device-id> --dart-define-from-file=.dart_tool/shadow-local.json` khi backend đang chạy.
+## Kiểm thử & Build
+
+```sh
+# Unit & widget tests cục bộ
+flutter test
+
+# Integration test với Cloudflare Worker API & WAV thật trên thiết bị
+flutter test integration_test/live_lessons_test.dart -d <device-id> --dart-define-from-file=.dart_tool/shadow-local.json
+
+# Build iOS IPA cho TestFlight / App Store
+flutter build ipa --release --dart-define-from-file=.dart_tool/shadow-local.json
+```
